@@ -1,0 +1,6 @@
+{
+  "name": "WorkPulse HRMS",
+  "description": "Internal HR Management System for employee directory, RazorpayX attendance sync, hybrid WFO/WFH scheduling, and leave management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

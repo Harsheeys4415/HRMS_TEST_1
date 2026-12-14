@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --arl-bg: #F7F5EC;
+    --arl-card: #FFFFFF;
+    --arl-ink: #1E241B;
+    --arl-mute: #5B6352;
+    --arl-rule: #DCE3D2;
+    --arl-olive: #6B8F3A;
+    --arl-olive-bg: #E9EFDC;
+    --arl-amber: #9A5B12;
+    --arl-amber-bg: #FDF0DC;
+    --arl-red: #A3251E;
+    --arl-red-bg: #FBE3E0;
+  }
+
+  .dark {
+    --arl-bg: #171A14;
+    --arl-card: #20251C;
+    --arl-ink: #ECEDE4;
+    --arl-mute: #A7AE9C;
+    --arl-rule: #343B2D;
+    --arl-olive: #9BC062;
+    --arl-olive-bg: #26301B;
+    --arl-amber: #E5A44E;
+    --arl-amber-bg: #322614;
+    --arl-red: #F0857F;
+    --arl-red-bg: #341D1B;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--arl-bg);
+    color: var(--arl-ink);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9D2BC;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9AA689;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #1E241B !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

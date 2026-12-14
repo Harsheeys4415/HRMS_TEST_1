@@ -1,0 +1,984 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Company email address."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name synced from Google Auth or Employee profile."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Profile picture URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "HR", "FINANCE_ADMIN", "EMPLOYEE"],
+          "description": "Access control role."
+        },
+        "employeeId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Linked employee ID (if mapped)."
+        },
+        "isLeadershipViewer": {
+          "type": "boolean",
+          "description": "Read-only Pulse Analytics leadership viewer access."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "PENDING_ONBOARDING", "DISABLED"],
+          "description": "Account access status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last successful login timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Core employee profile, workspace/shift assignment, probation, and org metadata.",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique employee identifier (e.g. EMP001 or ARL034)."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional linked Firebase Auth UID."
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Employee full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Company email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Contact phone number."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Avatar image URL."
+        },
+        "designation": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Job title / designation."
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Department name."
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": ["Full-time", "Part-time", "Contract", "Intern"],
+          "description": "Employment engagement type."
+        },
+        "employmentStatus": {
+          "type": "string",
+          "enum": ["Active", "On Notice", "Inactive"],
+          "description": "Current employment status."
+        },
+        "employeeCategory": {
+          "type": "string",
+          "enum": ["office", "blue-collar"],
+          "description": "Office or blue-collar farm crew category."
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Assigned workspace ID."
+        },
+        "workspaceEffectiveDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "previousWorkspaceId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "shiftId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Assigned shift config ID."
+        },
+        "shiftEffectiveDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "joiningDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10,
+          "description": "IST joining date YYYY-MM-DD."
+        },
+        "reportingManagerId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Employee ID of direct reporting manager in The Roots."
+        },
+        "reportingManager": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Reporting manager name."
+        },
+        "dottedManagerId": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional dotted-line secondary manager ID."
+        },
+        "groupName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "isEa": {
+          "type": "boolean"
+        },
+        "hasCrewPlaceholder": {
+          "type": "boolean"
+        },
+        "managerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of direct reporting manager."
+        },
+        "officeLocation": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Primary office location."
+        },
+        "probationMonths": {
+          "type": "number"
+        },
+        "probationEndDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "probationStatus": {
+          "type": "string",
+          "enum": ["On Probation", "Extended", "Confirmed", "Not Confirmed"]
+        },
+        "exitDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "exitType": {
+          "type": "string",
+          "enum": ["Voluntary resignation", "Probation exit", "Termination"]
+        },
+        "isLeadershipViewer": {
+          "type": "boolean"
+        },
+        "ctcSummary": {
+          "type": "object",
+          "description": "Read-only annual CTC and monthly gross summary."
+        },
+        "personalInfo": {
+          "type": "object",
+          "description": "Personal details including address, emergency contact, gender, and DOB."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["employeeId", "fullName", "email", "designation", "department", "employmentType", "employmentStatus", "joiningDate", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Physical or hybrid ARL workspace definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["Hybrid", "On-site"] },
+        "address": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "active"]
+    },
+    "ShiftConfig": {
+      "title": "ShiftConfig",
+      "description": "Configurable check-in window and weekly off schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "checkInOpens": { "type": "string", "maxLength": 8 },
+        "startTime": { "type": "string", "maxLength": 8 },
+        "checkInDeadline": { "type": "string", "maxLength": 8 },
+        "endTime": { "type": "string", "maxLength": 8 },
+        "weeklyOffDays": { "type": "array" },
+        "allowedWorkspaces": { "type": "array" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "checkInOpens", "startTime", "checkInDeadline", "endTime", "weeklyOffDays", "allowedWorkspaces", "active"]
+    },
+    "DepartmentConfig": {
+      "title": "DepartmentConfig",
+      "description": "Department configuration for The Roots org chart.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "founderId": { "type": "string", "maxLength": 32 },
+        "dualFounderId": { "type": "string", "maxLength": 32 },
+        "headEmployeeId": { "type": "string", "maxLength": 32 },
+        "groups": { "type": "array" },
+        "orderIndex": { "type": "number" }
+      },
+      "required": ["id", "name", "emoji", "founderId", "headEmployeeId", "orderIndex"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance record in IST timezone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "employeeId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "managerUid": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "checkIn": { "type": "string", "maxLength": 16 },
+        "checkOut": { "type": "string", "maxLength": 16 },
+        "checkInEpochMs": { "type": "number" },
+        "workingMinutes": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Half Day", "On Leave", "Weekly Off", "Holiday", "Missed"]
+        },
+        "workLocation": {
+          "type": "string",
+          "enum": ["WFO", "WFH", "ON_SITE", "Leave", "Weekly Off", "Holiday", "Unassigned"]
+        },
+        "workspaceId": { "type": "string", "maxLength": 64 },
+        "shiftId": { "type": "string", "maxLength": 64 },
+        "shiftName": { "type": "string", "maxLength": 100 },
+        "source": {
+          "type": "string",
+          "enum": ["Daily Patch", "Regularisation", "RazorpayX", "Manual Adjustment", "Leave System", "Schedule"]
+        },
+        "attendanceSource": {
+          "type": "string",
+          "enum": ["app", "biometric", "manual"]
+        },
+        "regularised": { "type": "boolean" },
+        "missed": { "type": "boolean" },
+        "isLate": { "type": "boolean" },
+        "adjustmentReason": { "type": "string", "maxLength": 500 },
+        "adjustedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "department", "date", "status", "workLocation", "source", "createdAt", "updatedAt"]
+    },
+    "WorkSchedule": {
+      "title": "WorkSchedule",
+      "description": "Company default or employee-specific weekly WFO/WFH schedule template.",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["COMPANY_DEFAULT", "EMPLOYEE_OVERRIDE"] },
+        "employeeId": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 100 },
+        "weeks": { "type": "object" },
+        "fifthWeekRule": { "type": "string", "enum": ["WEEK_1", "WEEK_2", "WEEK_3", "WEEK_4"] },
+        "weeklyOffDays": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "name", "weeks", "fifthWeekRule", "weeklyOffDays", "updatedAt"]
+    },
+    "WorkLocationRecord": {
+      "title": "WorkLocationRecord",
+      "description": "Historical and upcoming daily WFO/WFH/On-site record per employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "managerUid": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "scheduledLocation": { "type": "string", "enum": ["WFO", "WFH", "ON_SITE", "Leave", "Weekly Off", "Holiday"] },
+        "actualLocation": { "type": "string", "enum": ["WFO", "WFH", "ON_SITE", "Leave", "Weekly Off", "Holiday", "Pending", "Missed"] },
+        "exceptionReason": { "type": "string", "maxLength": 300 },
+        "isException": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "date", "scheduledLocation", "actualLocation", "isException", "updatedAt"]
+    },
+    "ExtraWfhRequest": {
+      "title": "ExtraWfhRequest",
+      "description": "Employee Extra WFH request on a scheduled WFO day.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$", "maxLength": 7 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "approverEmployeeId": { "type": "string", "maxLength": 32 },
+        "approverName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "department", "month", "date", "reason", "status"]
+    },
+    "RegularisationRequest": {
+      "title": "RegularisationRequest",
+      "description": "Missed Daily Patch check-in regularisation request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$", "maxLength": 7 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "requestedLocation": { "type": "string", "enum": ["WFO", "WFH", "ON_SITE"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "approverEmployeeId": { "type": "string", "maxLength": 32 },
+        "approverName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "department", "month", "date", "requestedLocation", "reason", "status"]
+    },
+    "ReviewedMonth": {
+      "title": "ReviewedMonth",
+      "description": "P&C compliance month-end review and lock flag.",
+      "type": "object",
+      "properties": {
+        "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$", "maxLength": 7 },
+        "locked": { "type": "boolean" },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["month", "locked", "reviewedBy", "reviewedAt"]
+    },
+    "ManagerProxy": {
+      "title": "ManagerProxy",
+      "description": "Temporary approval delegation assigned by a manager.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "managerEmployeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "proxyEmployeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proxyName": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "managerEmployeeId", "managerName", "proxyEmployeeId", "proxyName", "startDate", "endDate", "active"]
+    },
+    "PcProxy": {
+      "title": "PcProxy",
+      "description": "P&C Admin proxy delegation with optional CTC visibility flag.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proxyEmployeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "proxyName": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "includeCtc": { "type": "boolean" },
+        "revokedAt": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["id", "proxyEmployeeId", "proxyName", "startDate", "endDate", "includeCtc", "active", "createdBy"]
+    },
+    "LeaveType": {
+      "title": "LeaveType",
+      "description": "Configurable leave category policy.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": ["EL", "EL_HALF", "SC", "SC_HALF", "UNPAID", "PATERNITY", "MATERNITY", "BEREAVEMENT", "COMP_OFF"]
+        },
+        "name": { "type": "string", "maxLength": 64 },
+        "monthlyCredit": { "type": "number" },
+        "annualCap": { "type": "number" },
+        "fixedAllowanceDays": { "type": "number" },
+        "carryoverMonthToMonth": { "type": "boolean" },
+        "carryoverYearToYear": { "type": "boolean" },
+        "yearEndExpiry": { "type": "boolean" },
+        "maxAccumulationLimit": { "type": "number" },
+        "paid": { "type": "boolean" },
+        "parkedPlaceholder": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "monthlyCredit", "carryoverMonthToMonth", "carryoverYearToYear", "yearEndExpiry", "active", "updatedAt"]
+    },
+    "LeaveBalance": {
+      "title": "LeaveBalance",
+      "description": "Current S/C, EL, Comp Off, and Unpaid leave balances per employee.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "managerUid": { "type": "string", "maxLength": 128 },
+        "sickCredited": { "type": "number" },
+        "sickUsed": { "type": "number" },
+        "sickAvailable": { "type": "number" },
+        "earnedCredited": { "type": "number" },
+        "earnedUsed": { "type": "number" },
+        "earnedAvailable": { "type": "number" },
+        "compOffAvailable": { "type": "number" },
+        "unpaidUsed": { "type": "number" },
+        "specialLeaveUsed": { "type": "object" },
+        "lastCreditedMonth": { "type": "string", "maxLength": 7 },
+        "lastExpiryYear": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "sickCredited", "sickUsed", "sickAvailable", "earnedCredited", "earnedUsed", "earnedAvailable", "updatedAt"]
+    },
+    "LeaveTransaction": {
+      "title": "LeaveTransaction",
+      "description": "Immutable leave balance ledger transaction.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "managerUid": { "type": "string", "maxLength": 128 },
+        "leaveCode": {
+          "type": "string",
+          "enum": ["EL", "EL_HALF", "SC", "SC_HALF", "UNPAID", "PATERNITY", "MATERNITY", "BEREAVEMENT", "COMP_OFF"]
+        },
+        "txType": {
+          "type": "string",
+          "enum": [
+            "Monthly Credit",
+            "Leave Deduction",
+            "Leave Cancellation / Reversal",
+            "Holiday Auto-Refund",
+            "Admin Adjustment",
+            "Year-end Expiry",
+            "Year-end EL Cap"
+          ]
+        },
+        "credits": { "type": "number" },
+        "debits": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "periodKey": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "leaveCode", "txType", "credits", "debits", "balanceAfter", "date", "periodKey", "description", "actorUid", "createdAt"]
+    },
+    "LeaveApplication": {
+      "title": "LeaveApplication",
+      "description": "Employee leave request and approval workflow state.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "applicantUid": { "type": "string", "maxLength": 128 },
+        "approverEmployeeId": { "type": "string", "maxLength": 32 },
+        "approverName": { "type": "string", "maxLength": 120 },
+        "approverUid": { "type": "string", "maxLength": 128 },
+        "dottedNotifyEmployeeId": { "type": "string", "maxLength": 32 },
+        "leaveCode": {
+          "type": "string",
+          "enum": ["EL", "EL_HALF", "SC", "SC_HALF", "UNPAID", "PATERNITY", "MATERNITY", "BEREAVEMENT", "COMP_OFF"]
+        },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "durationType": { "type": "string", "enum": ["Full Day", "Half Day"] },
+        "halfDayPortion": { "type": "string", "enum": ["First Half", "Second Half"] },
+        "workingDays": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 500 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Cancelled"] },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "appliedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "department", "applicantUid", "leaveCode", "startDate", "endDate", "durationType", "workingDays", "reason", "status", "appliedAt", "updatedAt"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Public holiday scoped to All or a specific workspace.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "name": { "type": "string", "maxLength": 120 },
+        "appliesTo": { "type": "string", "maxLength": 64 },
+        "optional": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "name", "appliesTo", "optional", "createdAt"]
+    },
+    "OfferRecord": {
+      "title": "OfferRecord",
+      "description": "Launchpad candidate offer and 9-stage hiring pipeline record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateName": { "type": "string", "maxLength": 120 },
+        "personalEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 80 },
+        "workspaceId": { "type": "string", "maxLength": 64 },
+        "shiftId": { "type": "string", "maxLength": 64 },
+        "reportingManagerId": { "type": "string", "maxLength": 32 },
+        "expectedJoiningDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "offeredCtcInr": { "type": "number" },
+        "sourceChannel": { "type": "string", "maxLength": 64 },
+        "offerStatus": { "type": "string", "enum": ["Offered", "Accepted", "Declined", "No-show"] },
+        "offerSentDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "timeToHireDays": { "type": "number" },
+        "isExistingEmployee": { "type": "boolean" },
+        "employeeId": { "type": "string", "maxLength": 32 },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "OFFER_ROLLED_OUT",
+            "PROFILE_CREATED",
+            "INVITE_SCHEDULED",
+            "PRE_ONBOARDING_SUBMITTED",
+            "FINANCE_VERIFICATION",
+            "ID_AND_EMAIL_READY",
+            "DAY_1_ACTIVE",
+            "PROBATION",
+            "CONFIRMED",
+            "EXTENDED",
+            "NOT_CONFIRMED",
+            "DID_NOT_JOIN"
+          ]
+        },
+        "startedDay1EarlyReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "candidateName", "personalEmail", "designation", "department", "workspaceId", "shiftId", "reportingManagerId", "expectedJoiningDate", "offeredCtcInr", "sourceChannel", "offerStatus", "offerSentDate", "timeToHireDays", "stage"]
+    },
+    "OnboardingProfile": {
+      "title": "OnboardingProfile",
+      "description": "Launchpad pre-onboarding KYC verification, 25-item checklist, and probation decision record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "offerId": { "type": "string", "maxLength": 64 },
+        "employeeId": { "type": "string", "maxLength": 32 },
+        "candidateName": { "type": "string", "maxLength": 120 },
+        "personalEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "suggestedArlEmail": { "type": "string", "maxLength": 254 },
+        "gender": { "type": "string", "maxLength": 40 },
+        "dateOfBirth": { "type": "string", "maxLength": 10 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 400 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 32 },
+        "panMasked": { "type": "string", "maxLength": 24 },
+        "aadhaarLast4": { "type": "string", "maxLength": 24 },
+        "bankAccountLast4": { "type": "string", "maxLength": 24 },
+        "bankIfsc": { "type": "string", "maxLength": 20 },
+        "educationSummary": { "type": "string", "maxLength": 300 },
+        "previousEmployment": { "type": "string", "maxLength": 300 },
+        "idCardPhotoSubmitted": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["Draft", "Submitted", "Finance Verified", "Sent Back"] },
+        "financeNote": { "type": "string", "maxLength": 400 },
+        "verifiedBy": { "type": "string", "maxLength": 120 },
+        "checklist": { "type": "array" },
+        "probationDecision": { "type": "string", "enum": ["Confirmed", "Extended", "Not Confirmed"] },
+        "probationExtensionDays": { "type": "number" },
+        "probationEmailDraft": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "candidateName", "personalEmail", "verificationStatus", "checklist"]
+    },
+    "AssetItem": {
+      "title": "AssetItem",
+      "description": "Company IT/hardware asset register item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assetCode": { "type": "string", "maxLength": 64 },
+        "assetType": { "type": "string", "maxLength": 64 },
+        "brandModel": { "type": "string", "maxLength": 120 },
+        "serialNumber": { "type": "string", "maxLength": 120 },
+        "assignedEmployeeId": { "type": "string", "maxLength": 32 },
+        "assignedEmployeeName": { "type": "string", "maxLength": 120 },
+        "issuedDate": { "type": "string", "maxLength": 10 },
+        "returnedDate": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["Available", "Assigned", "Returned", "Damaged"] },
+        "notes": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["id", "assetCode", "assetType", "brandModel", "serialNumber", "status"]
+    },
+    "AssetTypeConfig": {
+      "title": "AssetTypeConfig",
+      "description": "Configurable asset category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 64 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "active"]
+    },
+    "ExitRecord": {
+      "title": "ExitRecord",
+      "description": "Offboarding workflow, manual LWD, exit checklist, and letter tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "exitType": { "type": "string", "enum": ["Voluntary resignation", "Probation exit", "Termination"] },
+        "exitReasonCategory": { "type": "string", "maxLength": 100 },
+        "resignationDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "acceptedDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "noticePeriodDays": { "type": "number" },
+        "lastWorkingDay": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "isRegrettableAttrition": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Serving notice", "Exited", "Cancelled"] },
+        "cancelReason": { "type": "string", "maxLength": 300 },
+        "relievingLetterRef": { "type": "string", "maxLength": 120 },
+        "experienceLetterRef": { "type": "string", "maxLength": 120 },
+        "exitChecklist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "employeeId", "employeeName", "department", "exitType", "exitReasonCategory", "resignationDate", "acceptedDate", "noticePeriodDays", "lastWorkingDay", "isRegrettableAttrition", "status", "exitChecklist"]
+    },
+    "CareerMilestone": {
+      "title": "CareerMilestone",
+      "description": "Career Journey event timeline entry for an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employeeId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "title": { "type": "string", "maxLength": 120 },
+        "detail": { "type": "string", "maxLength": 400 },
+        "category": {
+          "type": "string",
+          "enum": ["joining", "confirmation", "extension", "role_change", "workspace_transfer", "manager_change", "exit"]
+        }
+      },
+      "required": ["id", "employeeId", "date", "title", "detail", "category"]
+    },
+    "PulsePin": {
+      "title": "PulsePin",
+      "description": "Pinned chart or table widget on the Pulse Analytics dashboard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "viewMode": { "type": "string", "enum": ["chart", "table"] },
+        "chartType": { "type": "string", "enum": ["bar", "pie", "line", "kpi"] },
+        "metric": {
+          "type": "string",
+          "enum": ["headcount", "new_joiners", "attrition_rate", "offer_to_join", "avg_ctc", "wfo_compliance", "leave_utilisation"]
+        },
+        "groupBy": {
+          "type": "string",
+          "enum": ["department", "designation", "reportingManager", "month", "gender", "workspace", "tenure", "status"]
+        },
+        "workspaceFilter": { "type": "string", "maxLength": 64 },
+        "selectedColumns": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["id", "title", "viewMode", "metric", "groupBy", "createdBy", "createdAt"]
+    },
+    "PulseShare": {
+      "title": "PulseShare",
+      "description": "View-only shareable Pulse Analytics snapshot or live link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["Live", "Snapshot"] },
+        "includeCtc": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 32 },
+        "revoked": { "type": "boolean" },
+        "snapshotSummary": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["id", "title", "mode", "includeCtc", "revoked", "createdBy", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification entry.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "recipientEmployeeId": { "type": "string", "maxLength": 32 },
+        "recipientRole": { "type": "string", "enum": ["ALL", "ADMIN", "HR", "FINANCE_ADMIN", "USER"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["leave", "attendance", "schedule", "launchpad", "offboarding", "system"] },
+        "read": { "type": "boolean" },
+        "link": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientRole", "title", "message", "category", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit log entry for security and P&C actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetCollection", "targetId", "details", "timestamp"]
+    },
+    "IntegrationSetting": {
+      "title": "IntegrationSetting",
+      "description": "Company, Daily Patch, Launchpad, Offboarding, pre-onboarding schema, and RazorpayX config.",
+      "type": "object",
+      "properties": {
+        "settingKey": { "type": "string", "maxLength": 64 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "companyLogoUrl": { "type": "string", "maxLength": 1000 },
+        "approvedDomain": { "type": "string", "maxLength": 120 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "creditDayOfMonth": { "type": "number" },
+        "policyEffectiveDate": { "type": "string", "maxLength": 10 },
+        "maxLeaveDaysBack": { "type": "number" },
+        "monthlyExtraWfhLimit": { "type": "number" },
+        "monthlyRegularisationLimit": { "type": "number" },
+        "undoWindowMinutes": { "type": "number" },
+        "defaultProbationMonths": { "type": "number" },
+        "employeeIdPrefix": { "type": "string", "maxLength": 16 },
+        "nextEmployeeNumber": { "type": "number" },
+        "exitReasonCategories": { "type": "array" },
+        "probationTemplates": { "type": "object" },
+        "syncFrequency": { "type": "string", "enum": ["Manual", "Hourly", "Daily"] },
+        "syncDirection": { "type": "string", "enum": ["READ_ONLY_FROM_RAZORPAYX"] },
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "pcAdminEmployeeId": { "type": "string", "maxLength": 32 },
+        "fields": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingKey", "updatedAt"]
+    },
+    "SyncLog": {
+      "title": "SyncLog",
+      "description": "RazorpayX Payroll synchronization audit run log.",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["RazorpayX Payroll"] },
+        "status": { "type": "string", "enum": ["SUCCESS", "FAILED", "NOT_CONFIGURED", "PERMISSION_REQUIRED"] },
+        "recordsSynced": { "type": "number" },
+        "message": { "type": "string", "maxLength": 500 },
+        "triggeredBy": { "type": "string", "maxLength": 120 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "status", "recordsSynced", "message", "triggeredBy", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User accounts and roles."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employee master records."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "ARL physical and hybrid workspaces."
+    },
+    "/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/ShiftConfig" },
+      "description": "Check-in window and weekly off shift configurations."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/DepartmentConfig" },
+      "description": "Department hierarchy metadata for The Roots."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed by empId_YYYY-MM-DD."
+    },
+    "/work_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/WorkSchedule" },
+      "description": "Company default and employee-specific weekly schedules."
+    },
+    "/work_location_records/{recordId}": {
+      "schema": { "$ref": "#/entities/WorkLocationRecord" },
+      "description": "Daily scheduled vs actual work location records."
+    },
+    "/extra_wfh_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ExtraWfhRequest" },
+      "description": "Employee requests to work from home on scheduled WFO days."
+    },
+    "/regularisation_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/RegularisationRequest" },
+      "description": "Employee requests to regularise missed Daily Patch check-ins."
+    },
+    "/month_reviews/{monthId}": {
+      "schema": { "$ref": "#/entities/ReviewedMonth" },
+      "description": "P&C month-end compliance review lock records."
+    },
+    "/manager_proxies/{proxyId}": {
+      "schema": { "$ref": "#/entities/ManagerProxy" },
+      "description": "Temporary approval delegation records for reporting managers."
+    },
+    "/pc_proxies/{proxyId}": {
+      "schema": { "$ref": "#/entities/PcProxy" },
+      "description": "Temporary P&C Admin delegation records."
+    },
+    "/leave_types/{code}": {
+      "schema": { "$ref": "#/entities/LeaveType" },
+      "description": "Configurable leave policies across 9 ARL leave codes."
+    },
+    "/leave_balances/{employeeId}": {
+      "schema": { "$ref": "#/entities/LeaveBalance" },
+      "description": "Current S/C, EL, Comp Off, and Unpaid balance summary per employee."
+    },
+    "/leave_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/LeaveTransaction" },
+      "description": "Immutable leave credit, deduction, reversal, holiday refund, and expiry ledger."
+    },
+    "/leave_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/LeaveApplication" },
+      "description": "Employee leave requests and manager/P&C approvals."
+    },
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Company public holidays scoped by All or workspace."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/OfferRecord" },
+      "description": "Launchpad candidate offers and pipeline stages."
+    },
+    "/onboarding_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/OnboardingProfile" },
+      "description": "Launchpad pre-onboarding masked KYC, checklists, and probation tracking."
+    },
+    "/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/AssetItem" },
+      "description": "Company hardware and asset inventory register."
+    },
+    "/asset_types/{assetTypeId}": {
+      "schema": { "$ref": "#/entities/AssetTypeConfig" },
+      "description": "Configurable asset types."
+    },
+    "/exits/{exitId}": {
+      "schema": { "$ref": "#/entities/ExitRecord" },
+      "description": "Offboarding records, manual LWD, and exit clearance checklists."
+    },
+    "/career_milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/CareerMilestone" },
+      "description": "Employee career journey timeline events."
+    },
+    "/pulse_pins/{pinId}": {
+      "schema": { "$ref": "#/entities/PulsePin" },
+      "description": "Pinned Pulse Analytics dashboard widgets."
+    },
+    "/pulse_shares/{shareId}": {
+      "schema": { "$ref": "#/entities/PulseShare" },
+      "description": "View-only shareable Pulse Analytics snapshot/live links."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app P&C, manager, finance, and employee notifications."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log entries."
+    },
+    "/integration_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/IntegrationSetting" },
+      "description": "Company settings, bootstrap marker, pre-onboarding schema, and integration policies."
+    },
+    "/sync_logs/{syncId}": {
+      "schema": { "$ref": "#/entities/SyncLog" },
+      "description": "RazorpayX Payroll sync run history."
+    }
+  }
+}
